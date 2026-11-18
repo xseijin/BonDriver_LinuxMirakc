@@ -645,7 +645,10 @@ BOOL CBonTuner::InitChannel()
 	if (!GetApiChannels(&g_Channel_JSON, g_Service_Split)) {
 		return FALSE;
 	}
-	if (g_Channel_JSON.is<picojson::null>()) {
+	// 配列以外(null/オブジェクト等)が返ってきた場合、contains()はpicojsonの
+	// 例外(std::runtime_error)を投げ、try外のため未捕捉でabortしてしまう
+	if (!g_Channel_JSON.is<picojson::array>()) {
+		ERROR_OUTPUT1( "InitChannel: unexpected JSON (array expected)" );
 		return FALSE;
 	}
 	if (!g_Channel_JSON.contains(0)) {
